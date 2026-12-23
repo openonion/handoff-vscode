@@ -1,0 +1,127 @@
+{
+  "name": "handoff",
+  "displayName": "Handoff — Session Handoff",
+  "description": "Preview and share Codex and Claude Code sessions with teammates using ConnectOnion.",
+  "version": "1.0.0",
+  "publisher": "openonion",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/openonion/handoff-vscode.git"
+  },
+  "homepage": "https://handoff.openonion.ai",
+  "icon": "media/icon.png",
+  "keywords": [
+    "handoff",
+    "codex",
+    "claude code",
+    "session",
+    "connectonion"
+  ],
+  "categories": [
+    "Other"
+  ],
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false
+    },
+    "virtualWorkspaces": {
+      "supported": false
+    }
+  },
+  "main": "./dist/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "handoff.send",
+        "category": "Handoff",
+        "title": "Send session to teammate"
+      },
+      {
+        "command": "handoff.confirm",
+        "category": "Handoff",
+        "title": "Confirm and send draft"
+      },
+      {
+        "command": "handoff.status",
+        "category": "Handoff",
+        "title": "Status"
+      },
+      {
+        "command": "handoff.withdraw",
+        "category": "Handoff",
+        "title": "Withdraw"
+      },
+      {
+        "command": "handoff.inbox",
+        "category": "Handoff",
+        "title": "Load inbox",
+        "icon": "$(inbox)"
+      },
+      {
+        "command": "handoff.commands",
+        "category": "Handoff",
+        "title": "List CLI commands"
+      },
+      {
+        "command": "handoff.copy",
+        "category": "Handoff",
+        "title": "Copy command",
+        "icon": "$(copy)"
+      }
+    ],
+    "views": {
+      "explorer": [
+        {
+          "id": "handoff.recent",
+          "name": "Recent Handoffs"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "handoff.recent",
+        "contents": "Preview a session before sending it.\n[Send session to teammate](command:handoff.send)\n[Load inbox](command:handoff.inbox)\n[List CLI commands](command:handoff.commands)"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "handoff.inbox",
+          "when": "view == handoff.recent",
+          "group": "navigation"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "handoff.copy",
+          "when": "resourceScheme == handoff-output",
+          "group": "navigation"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "build": "esbuild src/extension.ts --bundle --platform=node --target=node18 --external:vscode --outfile=dist/extension.js",
+    "typecheck": "tsc --noEmit",
+    "test": "npm run build && node --test test/*.test.cjs",
+    "vscode:prepublish": "npm run build",
+    "package": "vsce package --no-dependencies"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/vscode": "^1.90.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2",
+    "ovsx": "^1.5.0",
+    "typescript": "^5.9.3"
+  },
+  "overrides": {
+    "@vscode/vsce": {
+      "minimatch": "^11.0.8"
+    }
+  }
+}
