@@ -1,0 +1,61 @@
+name: Release
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      package_only:
+        description: Package without publishing
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Verify release version
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if [[ "$GITHUB_REF_TYPE" == tag && "$GITHUB_REF_NAME" != "v$version" ]]; then
+            echo "::error::Expected tag v$version"
+            exit 1
+          fi
+          echo "VSIX=handoff-$version.vsix" >> "$GITHUB_ENV"
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npm test
+      - run: npx @vscode/vsce package --no-dependencies
+      - uses: actions/upload-artifact@v4
+        with:
+          name: handoff-vsix
+          path: '*.vsix'
+          if-no-files-found: error
+      - name: Publish to VS Code Marketplace
+        if: github.event_name == 'push' || !inputs.package_only
+        env:
+          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+        run: |
+          if [[ -z "$VSCE_PAT" ]]; then
+            echo "::warning::VSCE_PAT missing. Skipping VS Code Marketplace."
+          else
+            npx @vscode/vsce publish --packagePath "$VSIX"
+          fi
+      - name: Publish to Open VSX
+        if: github.event_name == 'push' || !inputs.package_only
+        env:
+          OVSX_PAT: ${{ secrets.OVSX_PAT }}
+        run: |
+          if [[ -z "$OVSX_PAT" ]]; then
+            echo "::warning::OVSX_PAT missing. Skipping Open VSX."
+          else
+            npx ovsx publish "$VSIX" -p "$OVSX_PAT"
+          fi
